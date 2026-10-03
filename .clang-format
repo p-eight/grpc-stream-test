@@ -1,0 +1,82 @@
+---
+BasedOnStyle: Microsoft
+
+# Language standard (affects C++20 constructs such as concepts, <=>, designators)
+Standard: c++20
+
+# Indentation
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+
+# Line length
+ColumnLimit: 140
+
+# Function calls / parameters
+BinPackArguments: true
+BinPackParameters: true
+AllowAllArgumentsOnNextLine: true
+
+# Braces
+BreakBeforeBraces: Allman
+
+# Templates
+AlwaysBreakTemplateDeclarations: Yes
+
+# Pointers / references
+DerivePointerAlignment: false
+PointerAlignment: Left
+ReferenceAlignment: Left
+
+# Classes / access modifiers
+AccessModifierOffset: -4
+EmptyLineBeforeAccessModifier: LogicalBlock
+
+# Switch statements
+IndentCaseLabels: true
+
+# Namespaces
+NamespaceIndentation: All
+FixNamespaceComments: true
+
+# One-line constructs
+AllowShortFunctionsOnASingleLine: None
+AllowShortBlocksOnASingleLine: Never
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+
+# Constructor initializer lists
+ConstructorInitializerIndentWidth: 4
+PackConstructorInitializers: Never
+
+# Includes
+SortIncludes: true
+IncludeBlocks: Preserve
+
+# Spacing
+SpaceBeforeParens: ControlStatements
+SpaceAfterCStyleCast: true
+
+# Alignment
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+
+# Modern C++
+Cpp11BracedListStyle: true
+
+# Separation between definitions
+SeparateDefinitionBlocks: Always
+
+# Comments
+ReflowComments: true
+
+# Keep empty lines reasonable
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
+
+# File endings
+InsertNewlineAtEOF: true
+
+LambdaBodyIndentation: Signature

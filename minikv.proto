@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+package practice.minikv;
+
+// MiniKV: a tiny in-memory key-value store. One domain, all four RPC shapes.
+service MiniKV {
+  // 1) UNARY: single request, single response.
+  rpc Put(PutRequest) returns (PutResponse);
+  rpc Get(GetRequest) returns (GetResponse);
+
+  // 2) SERVER STREAMING: one request, many responses over time.
+  //    Client subscribes to changes for a key prefix; server pushes events
+  //    until the client cancels or the deadline expires.
+  rpc Watch(WatchRequest) returns (stream WatchEvent);
+
+  // 3) CLIENT STREAMING: many requests, one response.
+  //    Client streams a batch of entries; server replies once with a summary.
+  rpc BulkPut(stream PutRequest) returns (BulkPutSummary);
+
+  // 4) BIDIRECTIONAL STREAMING: both sides send independently.
+  //    Client sends commands on a long-lived session; server replies to each
+  //    (and may interleave unsolicited events, e.g. for keys it was told to
+  //    track).
+  rpc Session(stream SessionCommand) returns (stream SessionReply);
+}
+
+// ---- Unary ----------------------------------------------------------------
+
+message PutRequest {
+  string key = 1;
+  bytes value = 2;
+}
+
+message PutResponse {
+  // Monotonic version of the key after this write.
+  uint64 version = 1;
+}
+
+message GetRequest {
+  string key = 1;
+}
+
+message GetResponse {
+  bool found = 1;
+  bytes value = 2;
+  uint64 version = 3;
+}
+
+// ---- Server streaming -----------------------------------------------------
+
+message WatchRequest {
+  string key_prefix = 1;
+  // If true, first emit the current value of every matching key.
+  bool include_existing = 2;
+}
+
+message WatchEvent {
+  enum Type {
+    TYPE_UNSPECIFIED = 0;
+    TYPE_PUT = 1;
+    TYPE_DELETE = 2;
+    TYPE_SNAPSHOT = 3;  // Sent for existing keys when include_existing is set.
+  }
+  Type type = 1;
+  string key = 2;
+  bytes value = 3;
+  uint64 version = 4;
+}
+
+// ---- Client streaming -----------------------------------------------------
+
+message BulkPutSummary {
+  uint32 accepted = 1;
+  uint32 rejected = 2;  // e.g. empty key
+}
+
+// ---- Bidirectional streaming ----------------------------------------------
+
+message SessionCommand {
+  // Echoed back in the reply so the client can correlate responses.
+  uint64 request_id = 1;
+  oneof command {
+    PutRequest put = 2;
+    GetRequest get = 3;
+    string delete_key = 4;
+    string track_prefix = 5;  // Server will push WatchEvents for this prefix.
+  }
+}
+
+message SessionReply {
+  // 0 for unsolicited events.
+  uint64 request_id = 1;
+  oneof reply {
+    PutResponse put = 2;
+    GetResponse get = 3;
+    bool deleted = 4;
+    WatchEvent event = 5;  // Unsolicited, from track_prefix.
+    string error = 6;
+  }
+}

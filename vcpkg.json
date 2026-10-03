@@ -1,0 +1,11 @@
+{
+    "name": "grpc-stream-client",
+    "version": "1.0.0",
+    "builtin-baseline": "96852a90402dd097fd3630b867371057f6b4e782",
+    "dependencies": [
+        "fmt",
+        "grpc",
+        "protobuf",
+        "quill"
+    ]
+}
