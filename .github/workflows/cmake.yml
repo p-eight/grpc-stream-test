@@ -1,15 +1,10 @@
 name: CMake Build & Test
 
-on: 
+on:
   push:
-    branches: ["main"]
   pull_request:
     branches: ["main"]
 
-env:
-  # Tells vcpkg to cache compiled packages directly in GitHub Actions Cache
-  VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
-  
 jobs:
   build:
     strategy:
@@ -23,12 +18,28 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v4
 
-    - name: Export GitHub Actions cache tokens for vcpkg
-      uses: actions/github-script@v7
+    - name: Prepare vcpkg binary cache
+      id: cache-config
+      shell: bash
+      run: |
+        # actions/cache persists these local binary archives between runs.
+        mkdir -p "$RUNNER_TEMP/vcpkg-binary-cache"
+        echo "VCPKG_BINARY_SOURCES=clear;files,$RUNNER_TEMP/vcpkg-binary-cache,readwrite" >> "$GITHUB_ENV"
+        toolchain_hash="$(
+          {
+            c++ --version
+            "$VCPKG_INSTALLATION_ROOT/vcpkg" version
+          } | sha256sum | cut -d ' ' -f 1
+        )"
+        echo "toolchain-hash=$toolchain_hash" >> "$GITHUB_OUTPUT"
+
+    - name: Restore vcpkg binary cache
+      uses: actions/cache@v4
       with:
-        script: |
-          core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '');
-          core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
+        path: ${{ runner.temp }}/vcpkg-binary-cache
+        key: ${{ runner.os }}-${{ runner.arch }}-vcpkg-${{ steps.cache-config.outputs.toolchain-hash }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-vcpkg-${{ steps.cache-config.outputs.toolchain-hash }}-
 
     - name: Configure CMake
       run: >
@@ -41,4 +52,5 @@ jobs:
 
     - name: Test
       working-directory: ${{github.workspace}}/build
+      # No tests are registered yet; keep this ready for the future test suite.
       run: ctest -C ${{matrix.build_type}} --output-on-failure
